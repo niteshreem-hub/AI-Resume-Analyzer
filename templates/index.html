@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Resume Analyzer</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>🤖 AI Resume Analyzer</h1>
+
+    <button type="button" id="theme-btn">
+        🌙 Toggle Theme
+    </button>
+
+    <p class="subtitle">
+        Upload your resume and compare it against a Job Description
+    </p>
+
+    <form method="POST" enctype="multipart/form-data">
+
+        <label>Upload Resume (PDF)</label>
+
+        <input
+            type="file"
+            name="resume"
+            accept=".pdf"
+            required>
+
+        <label>Paste Job Description</label>
+
+        <textarea
+            name="jd"
+            rows="10"
+            placeholder="Paste Job Description Here..."
+            required></textarea>
+
+        <button type="submit">
+            Analyze Resume
+        </button>
+
+    </form>
+
+    {% if score is not none %}
+
+    <div class="result-box">
+
+        {% if score >= 80 %}
+
+            <h2 style="color:green;">
+                🟢 Excellent Match
+            </h2>
+
+        {% elif score >= 60 %}
+
+            <h2 style="color:orange;">
+                🟡 Good Match
+            </h2>
+
+        {% else %}
+
+            <h2 style="color:red;">
+                🔴 Needs Improvement
+            </h2>
+
+        {% endif %}
+
+        <h2>ATS Score: {{ score }}%</h2>
+
+        <div class="progress-container">
+
+            <div class="progress-bar"
+                 style="width: {{ score }}%;">
+
+                {{ score }}%
+
+            </div>
+
+        </div>
+
+        <div class="skills-container">
+
+            <div class="skills-card matched">
+
+                <h3>✅ Matched Skills</h3>
+
+                <ul>
+
+                    {% for skill in matched %}
+
+                    <li>{{ skill }}</li>
+
+                    {% endfor %}
+
+                </ul>
+
+            </div>
+
+            <div class="skills-card missing">
+
+                <h3>❌ Missing Skills</h3>
+
+                <ul>
+
+                    {% for skill in missing %}
+
+                    <li>{{ skill }}</li>
+
+                    {% endfor %}
+
+                </ul>
+
+            </div>
+
+        </div>
+
+        <div class="tips-box">
+
+            <h3>💡 Resume Suggestions</h3>
+
+            <ul>
+
+                {% for tip in tips %}
+
+                <li>{{ tip }}</li>
+
+                {% endfor %}
+
+            </ul>
+
+        </div>
+
+        <div style="width:400px; margin:30px auto;">
+
+            <canvas id="skillChart"></canvas>
+
+        </div>
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+<script>
+
+const btn = document.getElementById("theme-btn");
+
+btn.addEventListener("click", function() {
+
+    document.body.classList.toggle("dark");
+
+});
+
+</script>
+
+{% if score is not none %}
+
+<script>
+
+const matchedCount = {{ matched|length }};
+const missingCount = {{ missing|length }};
+
+const ctx = document.getElementById("skillChart");
+
+new Chart(ctx, {
+
+    type: "pie",
+
+    data: {
+
+        labels: [
+            "Matched Skills",
+            "Missing Skills"
+        ],
+
+        datasets: [{
+
+            data: [
+                matchedCount,
+                missingCount
+            ]
+
+        }]
+
+    },
+
+    options: {
+
+        responsive: true,
+
+        plugins: {
+
+            legend: {
+
+                position: "bottom"
+
+            }
+
+        }
+
+    }
+
+});
+
+</script>
+
+{% endif %}
+
+</body>
+
+</html>
